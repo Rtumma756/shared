@@ -10,6 +10,7 @@ Approved by the user Dec 2, 2026: start with voice + Genie.
 |---|---|---|
 | `@shared/voice` | Speech-to-text dictation (iOS push-to-talk, desktop continuous + restart), voice-note recorder (IndexedDB), mic-level meter, speech typings, on-device diagnostics | Care Handover + Interview Prep Coach (settled Dec 1, 2026) |
 | `@shared/genie` | Talk-only Gemini Live voice helper: Live first, browser-voice fallback, mic gate + tap-to-interrupt, free-tier note, memory-only transcripts, per-app grounding via function tools the app supplies | IndiaInvest + Interview Prep Coach (Talk-only rollout Nov 29, 2026) |
+| `@shared/investing` | Investing engine (pure functions): deterministic PRNG + hash, SMA/RSI/ATR, supply/demand zones, composite scoring (momentum 30 / value 20 / quality 20 / S&D 30), regime labels, R:R trade levels | IndiaInvest + InvestEasy (extracted Dec 2, 2026; InvestEasy wired in — IndiaInvest + Pilotfolio migration still open, their live copies untouched) |
 
 ## How apps consume them (vendoring)
 

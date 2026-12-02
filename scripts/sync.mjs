@@ -9,14 +9,18 @@
 // already match.
 //
 // Usage:
-//   node scripts/sync.mjs <app-dir> [voice|genie|all]
+//   node scripts/sync.mjs <app-dir> [voice|genie|investing|all]
 //   node scripts/sync.mjs ~/workspace/interview-prep-coach-vercel all
+//   node scripts/sync.mjs ~/workspace/investeasy investing
+// "all" still means voice + genie only: investing is opt-in per app, so
+// an existing "all" sync never drops an engine snapshot into an app that
+// does not import it. Pass a comma list for several, e.g. "voice,investing".
 //
 // The consuming app's tsconfig.json needs:
 //   "paths": { "@shared/*": ["./lib/@shared/*/src"] }
 // (Next.js honours tsconfig paths; no extra config needed.)
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,10 +28,10 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const appDir = process.argv[2] ? resolve(process.argv[2]) : null;
 const which = process.argv[3] ?? "all";
 if (!appDir || !existsSync(join(appDir, "package.json"))) {
-  console.error("Usage: node scripts/sync.mjs <app-dir> [voice|genie|all]");
+  console.error("Usage: node scripts/sync.mjs <app-dir> [voice|genie|investing|all]");
   process.exit(1);
 }
-const pkgs = which === "all" ? ["voice", "genie"] : [which];
+const pkgs = which === "all" ? ["voice", "genie"] : which.split(",").map((p) => p.trim()).filter(Boolean);
 for (const pkg of pkgs) {
   const src = join(repoRoot, "packages", pkg, "src");
   if (!existsSync(src)) {
@@ -36,6 +40,9 @@ for (const pkg of pkgs) {
   }
   const dest = join(appDir, "lib", "@shared", pkg);
   mkdirSync(dest, { recursive: true });
+  // Clear the previous snapshot first so a renamed/removed file in the
+  // shared package cannot linger as a stale copy in the app.
+  rmSync(join(dest, "src"), { recursive: true, force: true });
   cpSync(src, join(dest, "src"), { recursive: true });
   const pkgJson = JSON.parse(readFileSync(join(repoRoot, "packages", pkg, "package.json"), "utf8"));
   let sha = "unknown";
